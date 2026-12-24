@@ -86,7 +86,7 @@ export default function PontoTab({ state, settings, now, active, visualLevel, on
     const match = logs.find((l) => l.schedule_id === s.id && !used.has(l.id));
     if (match) used.add(match.id);
     let sub = '';
-    if (match?.saida_real == null) sub = `Entrada ${clockOf(match.entrada_real)} · ${formatDuration(netMs(match, now))} líquidos`;
+    if (match && match.saida_real == null) sub = `Entrada ${clockOf(match.entrada_real)} · ${formatDuration(netMs(match, now))} líquidos`;
     else if (match) sub = `${clockOf(match.entrada_real)} – ${clockOf(match.saida_real)} · ${formatDuration(netMs(match))} líquidos${match.nota_parada ? ` · ${match.nota_parada}` : ''}`;
     else sub = s.tipo_limite === 'flexivel' ? 'Limite flexível' : 'Limite rígido';
     rows.push({ key: s.id, time: `${s.hora_inicio}–${s.hora_fim}`, area: s.area, sub,
