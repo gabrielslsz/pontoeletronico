@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Ponto Eletrônico Pessoal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">◷</span>
+          <div>
+            <h1>Ponto Eletrônico</h1>
+            <p class="brand-sub">Disciplina · Energia · Limites</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="header-clock" class="header-clock">--:--</span>
+          <button id="theme-toggle" class="icon-btn" type="button" title="Alternar tema" aria-label="Alternar tema">☀</button>
+        </div>
+      </div>
+      <nav class="tabbar" aria-label="Navegação principal">
+        <button class="tab is-active" type="button" data-tab="ponto">
+          <span class="tab-icon" aria-hidden="true">⏱</span><span>Bater Ponto</span>
+        </button>
+        <button class="tab" type="button" data-tab="escala">
+          <span class="tab-icon" aria-hidden="true">▦</span><span>Minha Escala</span>
+        </button>
+        <button class="tab" type="button" data-tab="espelho">
+          <span class="tab-icon" aria-hidden="true">☰</span><span>Espelho</span>
+        </button>
+        <button class="tab" type="button" data-tab="banco">
+          <span class="tab-icon" aria-hidden="true">◫</span><span>Banco de Horas</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main">
+      <!-- ==================== TELA 1: BATER PONTO ==================== -->
+      <section id="tab-ponto" class="tab-panel is-active" aria-label="Bater Ponto">
+        <div id="state-banner" class="state-banner" hidden role="status" aria-live="polite">
+          <span class="banner-icon" id="banner-icon">⚠</span>
+          <div>
+            <strong id="banner-title"></strong>
+            <p id="banner-text"></p>
+          </div>
+        </div>
+
+        <div class="ponto-grid">
+          <div class="card clock-card">
+            <div class="clock-top">
+              <div>
+                <span class="eyebrow">Agora</span>
+                <div id="clock-date" class="clock-date">--</div>
+              </div>
+              <div id="atypical-badge" class="badge badge-purple" hidden>Dia Atípico</div>
+            </div>
+            <div id="clock-display" class="clock-display">00:00:00</div>
+            <div class="clock-foot">
+              <span id="day-summary" class="muted">Nenhum bloco registrado hoje</span>
+            </div>
+          </div>
+
+          <div class="card expected-card" id="expected-card">
+            <!-- renderizado via JS -->
+          </div>
+        </div>
+
+        <div class="card action-card" id="action-card">
+          <div class="action-head">
+            <span class="eyebrow">Registro de ponto</span>
+            <span id="primary-state" class="badge badge-neutral">Aguardando</span>
+          </div>
+          <div class="action-buttons">
+            <button id="primary-btn" class="btn btn-primary btn-huge" type="button">
+              <span id="primary-btn-icon" class="btn-icon" aria-hidden="true">▶</span>
+              <span id="primary-btn-label">Bater Entrada</span>
+            </button>
+            <button id="pause-btn" class="btn btn-secondary btn-pause" type="button">
+              <span id="pause-btn-icon" aria-hidden="true">⏸</span>
+              <span id="pause-btn-label">Pausa Rápida</span>
+            </button>
+          </div>
+          <div id="active-info" class="active-info" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Blocos de hoje</h2>
+            <span id="today-date-label" class="muted"></span>
+          </div>
+          <div id="today-list" class="today-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TELA 2: MINHA ESCALA ==================== -->
+      <section id="tab-escala" class="tab-panel" aria-label="Minha Escala">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Configurações globais</h2>
+              <p class="muted">Tolerância padrão aplicada aos novos blocos e à janela de entrada.</p>
+            </div>
+          </div>
+          <div class="settings-row">
+            <label class="field field-inline">
+              <span>Tolerância global (min)</span>
+              <input id="settings-tolerance" type="number" min="0" max="120" step="1" value="10" />
+            </label>
+            <label class="checkbox-inline">
+              <input id="apply-tolerance-all" type="checkbox" checked />
+              <span>Aplicar também aos blocos existentes</span>
+            </label>
+            <button id="save-settings" class="btn btn-primary" type="button">Salvar</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Escala Padrão Semanal</h2>
+              <p class="muted">Blocos fixos que se repetem nos dias selecionados.</p>
+            </div>
+            <button id="open-schedule-form" class="btn btn-primary" type="button">+ Novo bloco</button>
+          </div>
+
+          <form id="schedule-form" class="schedule-form" hidden>
+            <div class="form-head">
+              <h3 id="schedule-form-title">Novo bloco</h3>
+              <button id="schedule-form-close" class="icon-btn" type="button" aria-label="Fechar">✕</button>
+            </div>
+            <div class="form-grid">
+              <label class="field field-span-2">
+                <span>Área / Atividade</span>
+                <input id="sched-area" type="text" list="area-suggestions" maxlength="60" required placeholder="Ex.: Estudos — Bloco 1" />
+                <datalist id="area-suggestions"></datalist>
+              </label>
+              <label class="field">
+                <span>Início</span>
+                <input id="sched-start" type="time" required />
+              </label>
+              <label class="field">
+                <span>Fim</span>
+                <input id="sched-end" type="time" required />
+              </label>
+              <label class="field">
+                <span>Tolerância (min)</span>
+                <input id="sched-tolerance" type="number" min="0" max="120" required />
+              </label>
+              <label class="field">
+                <span>Tipo de limite</span>
+                <select id="sched-type">
+                  <option value="rigido">Rígido</option>
+                  <option value="flexivel">Flexível</option>
+                </select>
+              </label>
+              <div class="field field-span-2">
+                <span>Dias da semana</span>
+                <div id="sched-days" class="day-chips">
+                  <label><input type="checkbox" value="0" /><span>Dom</span></label>
+                  <label><input type="checkbox" value="1" /><span>Seg</span></label>
+                  <label><input type="checkbox" value="2" /><span>Ter</span></label>
+                  <label><input type="checkbox" value="3" /><span>Qua</span></label>
+                  <label><input type="checkbox" value="4" /><span>Qui</span></label>
+                  <label><input type="checkbox" value="5" /><span>Sex</span></label>
+                  <label><input type="checkbox" value="6" /><span>Sáb</span></label>
+                </div>
+              </div>
+            </div>
+            <p id="sched-form-error" class="form-error" hidden></p>
+            <div class="form-actions">
+              <button id="sched-cancel" class="btn btn-ghost" type="button">Cancelar</button>
+              <button id="sched-save" class="btn btn-primary" type="submit">Salvar bloco</button>
+            </div>
+          </form>
+
+          <div id="schedule-list" class="schedule-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Modo Dia Atípico</h2>
+              <p class="muted">Ajuste os horários apenas de <strong id="atypical-date"></strong>, sem alterar a escala padrão.</p>
+            </div>
+            <label class="switch">
+              <input id="atypical-toggle" type="checkbox" />
+              <span class="switch-slider"></span>
+              <span class="switch-label">Ativar</span>
+            </label>
+          </div>
+          <div id="atypical-panel" hidden>
+            <div class="atypical-bar">
+              <span id="atypical-status" class="muted"></span>
+              <div class="atypical-bar-actions">
+                <button id="atypical-add-btn" class="btn btn-secondary btn-sm" type="button">+ Bloco avulso</button>
+                <button id="atypical-reset" class="btn btn-ghost btn-sm" type="button">Restaurar escala padrão</button>
+              </div>
+            </div>
+            <div id="atypical-list" class="schedule-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TELA 3: ESPELHO DE PONTO ==================== -->
+      <section id="tab-espelho" class="tab-panel" aria-label="Espelho de Ponto">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Espelho de Ponto</h2>
+              <p class="muted">Histórico de blocos encerrados. O realize é líquido, descontando pausas.</p>
+            </div>
+            <span id="logs-count" class="muted"></span>
+          </div>
+          <div class="filters">
+            <label class="field">
+              <span>Data</span>
+              <input id="filter-date" type="date" />
+            </label>
+            <label class="field">
+              <span>Área</span>
+              <select id="filter-area"><option value="">Todas</option></select>
+            </label>
+            <button id="clear-filters" class="btn btn-ghost" type="button">Limpar filtros</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Área</th>
+                  <th>Previsto</th>
+                  <th>Realizado (líquido)</th>
+                  <th>Status</th>
+                  <th>Nota de Parada</th>
+                  <th class="col-actions">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Dados &amp; Backup</h2>
+              <p class="muted">Tudo fica salvo apenas neste navegador. Faça backup regularmente.</p>
+            </div>
+          </div>
+          <div class="backup-actions">
+            <button id="export-csv" class="btn btn-secondary" type="button">Exportar CSV</button>
+            <button id="export-json" class="btn btn-secondary" type="button">Backup JSON</button>
+            <button id="import-json" class="btn btn-secondary" type="button">Restaurar JSON</button>
+            <input id="import-input" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TELA 4: BANCO DE HORAS ==================== -->
+      <section id="tab-banco" class="tab-panel" aria-label="Banco de Horas e Consistência">
+        <div class="period-bar">
+          <span class="eyebrow">Período</span>
+          <div class="segmented" id="period-toggle">
+            <button class="seg is-active" type="button" data-period="semana">Semana</button>
+            <button class="seg" type="button" data-period="mes">Mês</button>
+            <button class="seg" type="button" data-period="tudo">Tudo</button>
+          </div>
+          <span id="period-range" class="muted"></span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="card metric-card metric-highlight">
+            <span class="eyebrow">Aderência à Escala</span>
+            <div id="adherence-value" class="metric-value">—</div>
+            <div class="progress-track"><div id="adherence-bar" class="progress-fill"></div></div>
+            <p id="adherence-detail" class="muted small"></p>
+          </div>
+          <div class="card metric-card">
+            <span class="eyebrow">Saldo de Horas</span>
+            <div id="balance-total" class="metric-value">+0:00</div>
+            <p class="muted small">Realizado líquido − planejado</p>
+            <div id="metric-counters" class="mini-counters"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Saldo por Área</h2>
+              <p class="muted">Planejado vs. realizado no período selecionado.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Área</th>
+                  <th>Planejado</th>
+                  <th>Realizado</th>
+                  <th>Saldo</th>
+                  <th>Blocos</th>
+                </tr>
+              </thead>
+              <tbody id="balance-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Planejado × Realizado por Área</h2>
+              <p class="muted">Horas planejadas até hoje no período, comparadas ao tempo líquido registrado.</p>
+            </div>
+            <div class="chart-legend">
+              <span><i class="dot dot-planned"></i> Planejado</span>
+              <span><i class="dot dot-realized"></i> Realizado</span>
+            </div>
+          </div>
+          <div id="chart-container" class="chart"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAIS ==================== -->
+  <div id="modal-overtime" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="overtime-title">
+    <div class="modal">
+      <div class="modal-icon modal-icon-danger">⛔</div>
+      <h2 id="overtime-title">Teto do bloco atingido</h2>
+      <p id="overtime-text">Você atingiu o teto deste bloco. Deseja realmente iniciar hora extra?</p>
+      <div class="modal-actions">
+        <button id="overtime-end" class="btn btn-primary" type="button">Encerrar Agora</button>
+        <button id="overtime-authorize" class="btn btn-danger" type="button">Autorizar Hora Extra</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-shutdown" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shutdown-title">
+    <div class="modal">
+      <div class="modal-icon modal-icon-accent">✍</div>
+      <h2 id="shutdown-title">Shutdown Ritual</h2>
+      <p>Antes de bater a saída, registre onde parou para retomar sem perder energia:</p>
+      <label class="field">
+        <span>Onde parei e qual o próximo passo?</span>
+        <input id="shutdown-note" type="text" maxlength="160" required autocomplete="off" placeholder="Ex.: Terminei a função X; próximo: escrever testes" />
+      </label>
+      <div class="modal-actions">
+        <button id="shutdown-cancel" class="btn btn-ghost" type="button">Cancelar</button>
+        <button id="shutdown-confirm" class="btn btn-primary" type="button" disabled>Confirmar Saída</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-pause" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal">
+      <div class="modal-icon modal-icon-warn">⏸</div>
+      <h2 id="pause-title">Pausa Rápida</h2>
+      <p>Selecione o motivo da pausa. O tempo pausado não conta no realizado.</p>
+      <label class="field">
+        <span>Motivo</span>
+        <select id="pause-reason">
+          <option value="">Selecione...</option>
+          <option value="Água/Banheiro">Água/Banheiro</option>
+          <option value="Descanso de tela">Descanso de tela</option>
+          <option value="Imprevisto">Imprevisto</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </label>
+      <div class="modal-actions">
+        <button id="pause-cancel" class="btn btn-ghost" type="button">Cancelar</button>
+        <button id="pause-confirm" class="btn btn-primary" type="button" disabled>Iniciar Pausa</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-details" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="details-title">
+    <div class="modal modal-wide">
+      <div class="modal-head-row">
+        <h2 id="details-title">Detalhes do registro</h2>
+        <button id="details-close" class="icon-btn" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div id="details-content" class="details-content"></div>
+      <div class="modal-actions">
+        <button id="details-delete" class="btn btn-danger" type="button">Excluir registro</button>
+        <button id="details-ok" class="btn btn-primary" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal">
+      <h2 id="confirm-title">Confirmar ação</h2>
+      <p id="confirm-text"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel" class="btn btn-ghost" type="button">Cancelar</button>
+        <button id="confirm-ok" class="btn btn-danger" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
