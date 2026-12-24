@@ -10,13 +10,19 @@ if (!url || !anonKey) {
   );
 }
 
-export const supabase = createClient(url || '', anonKey || '', {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-  },
-});
+// Placeholders apenas para evitar crash no import quando as variáveis não estão
+// configuradas: o app exibe uma mensagem clara em vez de uma tela em branco.
+export const supabase = createClient(
+  url || 'https://placeholder.supabase.co',
+  anonKey || 'sb_publishable_placeholder',
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  }
+);
 
 export const isSupabaseConfigured = Boolean(url && anonKey);
 
